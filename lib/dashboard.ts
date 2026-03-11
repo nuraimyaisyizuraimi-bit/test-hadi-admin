@@ -11,7 +11,7 @@ export type DashboardStats = {
 export async function getDashboardStats(): Promise<DashboardStats> {
   const token = getToken();
 
-  const response = await apiFetch("/api/v1/admin/dashboard/stats", {
+  const response = await apiFetch("/api/v1/admin/analytics", {
     method: "GET",
     token,
   });
