@@ -32,7 +32,7 @@ export async function loginAdmin(
     return { success: false, message: "Window not available" };
   }
 
-  const useDemoLogin = true;
+  const useDemoLogin = false;
 
   if (useDemoLogin) {
     if (email === "admin@hadi.com" && password === "123456") {

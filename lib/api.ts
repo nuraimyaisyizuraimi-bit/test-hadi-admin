@@ -17,12 +17,13 @@ export async function apiFetch(endpoint: string, options: RequestOptions = {}) {
     },
   });
 
+  const text = await response.text();
   let data: any = null;
 
   try {
-    data = await response.json();
+    data = text ? JSON.parse(text) : null;
   } catch {
-    data = null;
+    data = { raw: text };
   }
 
   return {
