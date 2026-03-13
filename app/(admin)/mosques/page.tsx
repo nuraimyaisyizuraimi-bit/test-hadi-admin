@@ -328,7 +328,7 @@ export default function MosquesPage() {
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   Pick on Map
                 </label>
-                <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white/60">
+                <div className="overflow-hidden rounded-[3xl] border border-slate-200 bg-white/60">
                   <MosqueMapPicker
                     latitude={form.latitude}
                     longitude={form.longitude}
