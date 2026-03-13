@@ -1,24 +1,21 @@
 import { apiFetch } from "./api";
-import { getToken } from "./auth";
 
 export type DashboardStats = {
-  total_users: number;
-  total_mosques: number;
-  total_halal_restaurants: number;
-  total_notifications: number;
+  totalUsers: number;
+  totalMosques: number;
+  totalRestaurants: number;
+  notificationsSent: number;
 };
 
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const token = getToken();
-
-  const response = await apiFetch("/api/v1/admin/analytics", {
+  const data = await apiFetch<any>("/api/v1/admin/analytics", {
     method: "GET",
-    token,
   });
 
-  if (!response.ok) {
-    throw new Error(response.data?.detail || "Failed to fetch dashboard stats");
-  }
-
-  return response.data;
+  return {
+    totalUsers: data.total_users ?? 0,
+    totalMosques: data.total_mosques ?? 0,
+    totalRestaurants: data.total_halal_restaurants ?? 0,
+    notificationsSent: data.total_notifications ?? 0,
+  };
 }

@@ -1,80 +1,64 @@
 import { apiFetch } from "./api";
 
-const TOKEN_KEY = "admin_token";
-const USER_KEY = "admin_user";
-
-type LoginResult = {
-  success: boolean;
-  message?: string;
+export type AdminProfile = {
+  id: string;
+  email: string;
+  full_name?: string;
+  avatar_url?: string;
+  role?: string;
 };
 
-export function isAuthenticated(): boolean {
-  if (typeof window === "undefined") return false;
-  return !!localStorage.getItem(TOKEN_KEY);
-}
+type LoginResponse = {
+  access_token: string;
+  token_type?: string;
+  admin?: AdminProfile;
+};
 
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
-}
+const TOKEN_KEY = "token";
+const ADMIN_KEY = "admin";
 
-export function logoutAdmin() {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-}
-
-export async function loginAdmin(
-  email: string,
-  password: string
-): Promise<LoginResult> {
-  if (typeof window === "undefined") {
-    return { success: false, message: "Window not available" };
-  }
-
-  const useDemoLogin = false;
-
-  if (useDemoLogin) {
-    if (email === "admin@hadi.com" && password === "123456") {
-      localStorage.setItem(TOKEN_KEY, "demo-token");
-      localStorage.setItem(
-        USER_KEY,
-        JSON.stringify({
-          email,
-          role: "admin",
-          name: "HADI Administrator",
-        })
-      );
-      return { success: true };
-    }
-
-    return { success: false, message: "Invalid email or password" };
-  }
-
-  const response = await apiFetch("/api/v1/admin/login", {
+export async function loginAdmin(email: string, password: string) {
+  const data = await apiFetch<LoginResponse>("/api/v1/admin/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
 
-  if (!response.ok) {
-    return {
-      success: false,
-      message: response.data?.detail || "Login failed",
-    };
+  if (!data.access_token) {
+    throw new Error("Login failed");
   }
 
-  const accessToken =
-    response.data?.access_token || response.data?.token || null;
+  localStorage.setItem(TOKEN_KEY, data.access_token);
 
-  if (!accessToken) {
-    return { success: false, message: "Token not returned by backend" };
+  if (data.admin) {
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(data.admin));
   }
 
-  localStorage.setItem(TOKEN_KEY, accessToken);
-  localStorage.setItem(
-    USER_KEY,
-    JSON.stringify(response.data?.user || { email, role: "admin" })
-  );
+  return data;
+}
 
-  return { success: true };
+export function logoutAdmin() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(ADMIN_KEY);
+}
+
+export function getToken() {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function getAdminProfile(): AdminProfile | null {
+  if (typeof window === "undefined") return null;
+
+  const raw = localStorage.getItem(ADMIN_KEY);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw) as AdminProfile;
+  } catch {
+    return null;
+  }
+}
+
+export function isLoggedIn() {
+  return !!getToken();
 }

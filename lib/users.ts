@@ -1,5 +1,4 @@
 import { apiFetch } from "./api";
-import { getToken } from "./auth";
 
 export type UserItem = {
   id: string;
@@ -10,16 +9,15 @@ export type UserItem = {
 };
 
 export async function getUsers(): Promise<UserItem[]> {
-  const token = getToken();
-
-  const response = await apiFetch("/api/v1/admin/users", {
+  const data = await apiFetch<any[]>("/api/v1/admin/users", {
     method: "GET",
-    token,
   });
 
-  if (!response.ok) {
-    throw new Error(response.data?.detail || "Failed to fetch users");
-  }
-
-  return response.data;
+  return data.map((user) => ({
+    id: user.id ?? "",
+    full_name: user.full_name ?? "",
+    email: user.email ?? "",
+    phone: user.phone ?? "",
+    status: user.status ?? "active",
+  }));
 }

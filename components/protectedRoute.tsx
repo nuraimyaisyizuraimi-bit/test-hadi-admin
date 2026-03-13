@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isAuthenticated } from "@/lib/auth";
+import { isLoggedIn } from "@/lib/auth";
 
 export default function ProtectedRoute({
   children,
@@ -10,20 +10,21 @@ export default function ProtectedRoute({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated()) {
-      router.replace("/login");
+    if (!isLoggedIn()) {
+      router.push("/login");
       return;
     }
-    setReady(true);
+
+    setAllowed(true);
   }, [router]);
 
-  if (!ready) {
+  if (!allowed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="text-slate-600">Checking authentication...</div>
+      <div className="flex min-h-screen items-center justify-center text-white">
+        Checking authentication...
       </div>
     );
   }
